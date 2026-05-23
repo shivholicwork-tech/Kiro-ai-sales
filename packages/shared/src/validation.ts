@@ -16,7 +16,7 @@ export const contactSchema = z.object({
 export const leadSchema = z.object({
   title: z.string().min(1, "Title is required"),
   value: z.number().positive("Value must be positive").optional(),
-  stage: z.enum(["new", "contacted", "qualified", "proposal", "negotiation", "won", "lost"]),
+  stage: z.enum(["new_lead", "contacted", "qualified", "proposal", "negotiation", "won", "lost"]),
   probability: z.number().min(0).max(100).optional(),
   contactId: z.string().min(1, "Contact is required"),
 });

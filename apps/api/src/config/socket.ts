@@ -22,6 +22,11 @@ export function createSocketServer(httpServer: HttpServer): SocketServer {
       return next(new Error("Authentication required"));
     }
 
+    // TODO: In production, verify userId against a Clerk session token
+    // (e.g., via clerkClient.verifyToken(socket.handshake.auth.token))
+    // to prevent client impersonation. Currently the userId from
+    // handshake.auth is trusted without server-side verification.
+
     (socket as any).userId = userId;
     (socket as any).workspaceId = workspaceId;
     next();

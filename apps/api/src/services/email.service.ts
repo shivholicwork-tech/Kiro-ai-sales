@@ -8,9 +8,11 @@ let resend: Resend | null = null;
 function getClient(): Resend {
   if (!resend) {
     if (!env.RESEND_API_KEY) {
-      logger.warn("RESEND_API_KEY not set, email features will not work");
+      throw new Error(
+        "RESEND_API_KEY is not configured. Set the RESEND_API_KEY environment variable to use email features."
+      );
     }
-    resend = new Resend(env.RESEND_API_KEY || "re_placeholder");
+    resend = new Resend(env.RESEND_API_KEY);
   }
   return resend;
 }
@@ -24,7 +26,7 @@ export async function sendEmail(
 
   try {
     const result = await client.emails.send({
-      from: "noreply@yourdomain.com",
+      from: env.EMAIL_FROM_ADDRESS,
       to,
       subject,
       html,

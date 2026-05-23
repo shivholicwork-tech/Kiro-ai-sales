@@ -1,16 +1,17 @@
 import OpenAI from "openai";
 import type { ChatCompletionMessageParam } from "openai/resources/chat/completions";
 import { env } from "../config/env";
-import { logger } from "../utils/logger";
 
 let openai: OpenAI | null = null;
 
 function getClient(): OpenAI {
   if (!openai) {
     if (!env.OPENAI_API_KEY) {
-      logger.warn("OPENAI_API_KEY not set, AI features will not work");
+      throw new Error(
+        "OPENAI_API_KEY is not configured. Set the OPENAI_API_KEY environment variable to use AI features."
+      );
     }
-    openai = new OpenAI({ apiKey: env.OPENAI_API_KEY || "sk-placeholder" });
+    openai = new OpenAI({ apiKey: env.OPENAI_API_KEY });
   }
   return openai;
 }

@@ -54,7 +54,7 @@ export const APP_ROUTES = {
 } as const;
 
 export const LEAD_STAGES = [
-  { value: "new", label: "New", color: "bg-blue-500" },
+  { value: "new_lead", label: "New", color: "bg-blue-500" },
   { value: "contacted", label: "Contacted", color: "bg-yellow-500" },
   { value: "qualified", label: "Qualified", color: "bg-purple-500" },
   { value: "proposal", label: "Proposal", color: "bg-orange-500" },

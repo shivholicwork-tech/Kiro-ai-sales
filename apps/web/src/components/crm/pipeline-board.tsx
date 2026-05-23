@@ -5,7 +5,7 @@ import { LeadCard } from "./lead-card";
 
 const columns = [
   {
-    id: "new",
+    id: "new_lead",
     title: "New",
     color: "bg-blue-500",
     leads: [

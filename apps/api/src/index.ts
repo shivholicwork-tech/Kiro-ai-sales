@@ -20,6 +20,7 @@ import dashboardRoutes from "./routes/dashboard.routes";
 import contactsRoutes from "./routes/contacts.routes";
 import leadsRoutes from "./routes/leads.routes";
 import whatsappRoutes from "./routes/whatsapp.routes";
+import whatsappWebhookRoutes from "./routes/whatsapp-webhook.routes";
 import emailRoutes from "./routes/email.routes";
 import aiChatRoutes from "./routes/ai-chat.routes";
 import workflowsRoutes from "./routes/workflows.routes";
@@ -53,7 +54,7 @@ app.get("/health", (_req, res) => {
 
 // Public routes (no auth required)
 app.use("/api/auth", authRoutes);
-app.use("/api/whatsapp/webhook", whatsappRoutes);
+app.use("/api/whatsapp/webhook", whatsappWebhookRoutes);
 
 // Protected routes (auth required)
 app.use("/api/dashboard", requireAuth, dashboardRoutes);

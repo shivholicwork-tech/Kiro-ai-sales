@@ -53,7 +53,7 @@ export interface Contact {
 }
 
 export type LeadStage =
-  | "new"
+  | "new_lead"
   | "contacted"
   | "qualified"
   | "proposal"

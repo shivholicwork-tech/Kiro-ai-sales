@@ -14,6 +14,18 @@ class ApiError extends Error {
   }
 }
 
+type GetTokenFn = () => Promise<string | null>;
+
+let _getToken: GetTokenFn | null = null;
+
+/**
+ * Set the token provider function (call this from a component that has access
+ * to the Clerk useAuth hook, e.g. in a provider or layout).
+ */
+export function setTokenProvider(getToken: GetTokenFn): void {
+  _getToken = getToken;
+}
+
 async function fetchWithAuth<T>(
   endpoint: string,
   options: FetchOptions = {}
@@ -26,10 +38,18 @@ async function fetchWithAuth<T>(
     url += `?${searchParams.toString()}`;
   }
 
-  const headers: HeadersInit = {
+  const headers: Record<string, string> = {
     "Content-Type": "application/json",
-    ...fetchOptions.headers,
+    ...(fetchOptions.headers as Record<string, string>),
   };
+
+  // Inject Clerk session token if available
+  if (_getToken) {
+    const token = await _getToken();
+    if (token) {
+      headers["Authorization"] = `Bearer ${token}`;
+    }
+  }
 
   const response = await fetch(url, {
     ...fetchOptions,

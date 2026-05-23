@@ -1,0 +1,52 @@
+{
+  "id": "FEAT-001",
+  "type": "chore",
+  "description": "Set up the monorepo infrastructure with pnpm workspaces, Turborepo, shared packages, and base configuration for all apps. This establishes the foundation that all other features build upon.",
+  "status": "in_progress",
+  "steps": [
+    "Create root package.json with pnpm workspace config, scripts (build, dev, lint, type-check), and turbo as dev dependency",
+    "Create pnpm-workspace.yaml defining packages: ['apps/*', 'packages/*']",
+    "Create turbo.json with pipeline for build, dev, lint, type-check tasks with proper dependency ordering",
+    "Create root tsconfig.json as base config with strict TypeScript settings",
+    "Create root .gitignore for node_modules, .next, dist, .env, .turbo, coverage",
+    "Create root .env.example with all environment variables needed (DATABASE_URL, CLERK keys, OPENAI_API_KEY, RESEND_API_KEY, WHATSAPP tokens, REDIS_URL, CLOUDINARY keys, etc.)",
+    "Create packages/types/package.json and packages/types/tsconfig.json - exports shared TypeScript types/interfaces",
+    "Create packages/types/src/index.ts with core type exports (User, Team, Workspace, Contact, Lead, Conversation, Message, EmailCampaign, Workflow, Notification, Subscription types)",
+    "Create packages/shared/package.json and packages/shared/tsconfig.json - exports shared utility functions",
+    "Create packages/shared/src/index.ts with utility exports (formatDate, cn classname merger, constants, API response helpers, validation schemas with zod)",
+    "Create packages/ui/package.json and packages/ui/tsconfig.json - React component library using tailwind and shadcn patterns",
+    "Create packages/ui/src/index.ts as barrel export for shared UI components",
+    "Create packages/ui/src/components/button.tsx, card.tsx, input.tsx, badge.tsx, dialog.tsx, dropdown-menu.tsx, separator.tsx, skeleton.tsx, toast.tsx - base shadcn-style components with tailwind",
+    "Create apps/web/package.json with Next.js 15, React 19, tailwindcss, framer-motion, zustand, @tanstack/react-query, @clerk/nextjs, socket.io-client, lucide-react, recharts dependencies",
+    "Create apps/web/next.config.ts with transpilePackages for workspace packages",
+    "Create apps/web/tsconfig.json extending root config with Next.js specific settings and path aliases",
+    "Create apps/web/tailwind.config.ts with custom theme (glassmorphism utilities, gradient utilities, animation utilities, dark mode support)",
+    "Create apps/web/postcss.config.js for tailwind",
+    "Create apps/web/src/app/layout.tsx as root layout with providers (ClerkProvider, QueryClientProvider, ThemeProvider, Toaster)",
+    "Create apps/web/src/app/globals.css with tailwind directives and custom CSS variables for theming (dark/light mode)",
+    "Create apps/api/package.json with express, cors, helmet, morgan, socket.io, bullmq, ioredis, @clerk/express, openai, resend, zod, prisma dependencies",
+    "Create apps/api/tsconfig.json with Node.js target settings",
+    "Create apps/api/src/index.ts as Express server entry point with middleware setup (cors, helmet, morgan, error handler, clerk auth middleware)",
+    "Create prisma/schema.prisma with complete database schema: User, Team, Workspace, TeamMember, Contact, Lead, Conversation, WhatsAppMessage, EmailCampaign, EmailLog, Workflow, WorkflowRun, WorkflowStep, AITask, Notification, Subscription models with proper relations",
+    "Create docker/docker-compose.yml with services: postgres, redis, api (with Dockerfile reference), web (with Dockerfile reference)",
+    "Create docker/Dockerfile.api and docker/Dockerfile.web for containerized deployment",
+    "Create scripts/setup.sh for initial project setup (install deps, generate prisma client, copy env files)",
+    "Run pnpm install from root to verify workspace resolution works",
+    "Run pnpm build to verify all packages compile successfully"
+  ],
+  "acceptance_criteria": [
+    "pnpm install completes without errors",
+    "pnpm build compiles all packages and apps without TypeScript errors",
+    "All workspace packages properly reference each other",
+    "prisma/schema.prisma is valid and prisma generate would succeed (validate with prisma format)",
+    "The monorepo structure matches: apps/web, apps/api, packages/ui, packages/shared, packages/types, prisma/, docker/, scripts/"
+  ],
+  "verification": [
+    "pnpm install",
+    "pnpm build",
+    "pnpm lint || true",
+    "npx prisma format --schema=prisma/schema.prisma"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

@@ -2,7 +2,7 @@
   "id": "FEAT-003",
   "type": "feat",
   "description": "Build the complete backend API with Express, including all REST endpoints, middleware, service layer, webhook handlers, queue processing, Socket.io real-time events, and integration with OpenAI, Resend, and WhatsApp Cloud API.",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Create apps/api/src/config/env.ts - environment variable validation with zod, typed config object exporting all env vars",
     "Create apps/api/src/config/database.ts - Prisma client singleton with connection pooling",

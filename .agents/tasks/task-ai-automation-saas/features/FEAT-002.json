@@ -2,7 +2,7 @@
   "id": "FEAT-002",
   "type": "feat",
   "description": "Build the complete frontend application with all pages, layouts, components, and UI. This includes the dashboard, authentication pages, WhatsApp agent, Email agent, AI chat, CRM, Workflows, and Notifications modules with premium glassmorphism UI, dark/light mode, responsive design, and all interactive elements.",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Create apps/web/src/app/(auth)/sign-in/[[...sign-in]]/page.tsx and sign-up/[[...sign-up]]/page.tsx using Clerk components with custom styling",
     "Create apps/web/src/app/(auth)/layout.tsx with centered auth layout and gradient background",

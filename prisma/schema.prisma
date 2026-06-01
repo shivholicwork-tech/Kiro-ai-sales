@@ -1,0 +1,333 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  admin
+  member
+  viewer
+}
+
+enum TeamMemberRole {
+  owner
+  admin
+  member
+}
+
+enum LeadStage {
+  new_lead
+  contacted
+  qualified
+  proposal
+  negotiation
+  won
+  lost
+}
+
+enum ConversationType {
+  whatsapp
+  email
+  ai_chat
+}
+
+enum MessageDirection {
+  inbound
+  outbound
+}
+
+enum MessageStatus {
+  pending
+  sent
+  delivered
+  read
+  failed
+}
+
+enum EmailCampaignStatus {
+  draft
+  scheduled
+  sending
+  sent
+  paused
+}
+
+enum EmailLogStatus {
+  queued
+  sent
+  delivered
+  opened
+  clicked
+  bounced
+  failed
+}
+
+enum WorkflowRunStatus {
+  running
+  completed
+  failed
+  cancelled
+}
+
+enum AITaskStatus {
+  pending
+  processing
+  completed
+  failed
+}
+
+enum SubscriptionPlan {
+  free
+  starter
+  pro
+  enterprise
+}
+
+enum SubscriptionStatus {
+  active
+  past_due
+  canceled
+  trialing
+  incomplete
+}
+
+model User {
+  id        String   @id @default(cuid())
+  clerkId   String   @unique
+  email     String   @unique
+  name      String?
+  avatar    String?
+  role      UserRole @default(member)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  ownedTeams    Team[]         @relation("TeamOwner")
+  teamMembers   TeamMember[]
+  notifications Notification[]
+
+  @@map("users")
+}
+
+model Team {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  ownerId   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  owner        User          @relation("TeamOwner", fields: [ownerId], references: [id])
+  members      TeamMember[]
+  workspaces   Workspace[]
+  subscription Subscription?
+
+  @@map("teams")
+}
+
+model TeamMember {
+  id        String         @id @default(cuid())
+  teamId    String
+  userId    String
+  role      TeamMemberRole @default(member)
+  createdAt DateTime       @default(now())
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, userId])
+  @@map("team_members")
+}
+
+model Workspace {
+  id        String   @id @default(cuid())
+  name      String
+  teamId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  team           Team            @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  contacts       Contact[]
+  leads          Lead[]
+  conversations  Conversation[]
+  emailCampaigns EmailCampaign[]
+  workflows      Workflow[]
+  aiTasks        AITask[]
+
+  @@map("workspaces")
+}
+
+model Contact {
+  id          String   @id @default(cuid())
+  name        String
+  email       String?
+  phone       String?
+  company     String?
+  tags        String[] @default([])
+  workspaceId String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace     Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  leads         Lead[]
+  conversations Conversation[]
+  emailLogs     EmailLog[]
+
+  @@map("contacts")
+}
+
+model Lead {
+  id          String    @id @default(cuid())
+  title       String
+  value       Float?
+  stage       LeadStage @default(new_lead)
+  probability Float?
+  contactId   String
+  workspaceId String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  contact   Contact   @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@map("leads")
+}
+
+model Conversation {
+  id          String           @id @default(cuid())
+  type        ConversationType
+  contactId   String
+  workspaceId String
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  contact   Contact           @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  workspace Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  messages  WhatsAppMessage[]
+
+  @@map("conversations")
+}
+
+model WhatsAppMessage {
+  id             String           @id @default(cuid())
+  conversationId String
+  content        String
+  direction      MessageDirection
+  status         MessageStatus    @default(pending)
+  isAiGenerated  Boolean          @default(false)
+  createdAt      DateTime         @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@map("whatsapp_messages")
+}
+
+model EmailCampaign {
+  id          String              @id @default(cuid())
+  name        String
+  subject     String
+  body        String
+  status      EmailCampaignStatus @default(draft)
+  workspaceId String
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  workspace Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  emailLogs EmailLog[]
+
+  @@map("email_campaigns")
+}
+
+model EmailLog {
+  id         String         @id @default(cuid())
+  campaignId String
+  contactId  String
+  status     EmailLogStatus @default(queued)
+  sentAt     DateTime?
+  openedAt   DateTime?
+  clickedAt  DateTime?
+
+  campaign EmailCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  contact  Contact       @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@map("email_logs")
+}
+
+model Workflow {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  trigger     Json
+  steps       Json
+  isActive    Boolean  @default(false)
+  workspaceId String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  runs      WorkflowRun[]
+
+  @@map("workflows")
+}
+
+model WorkflowRun {
+  id          String            @id @default(cuid())
+  workflowId  String
+  status      WorkflowRunStatus @default(running)
+  startedAt   DateTime          @default(now())
+  completedAt DateTime?
+  error       String?
+
+  workflow Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+
+  @@map("workflow_runs")
+}
+
+model AITask {
+  id          String       @id @default(cuid())
+  type        String
+  prompt      String
+  response    String?
+  status      AITaskStatus @default(pending)
+  workspaceId String
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@map("ai_tasks")
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String
+  title     String
+  message   String
+  isRead    Boolean  @default(false)
+  actionUrl String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notifications")
+}
+
+model Subscription {
+  id                   String             @id @default(cuid())
+  teamId               String             @unique
+  plan                 SubscriptionPlan   @default(free)
+  status               SubscriptionStatus @default(active)
+  stripeSubscriptionId String?
+  currentPeriodStart   DateTime?
+  currentPeriodEnd     DateTime?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@map("subscriptions")
+}

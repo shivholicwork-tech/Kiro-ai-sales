@@ -1,0 +1,35 @@
+{
+  "id": "FEAT-004",
+  "type": "chore",
+  "description": "Add Docker production deployment setup, deployment documentation, environment configuration, and production build configs. Also update README.md with comprehensive project documentation including setup instructions, architecture overview, and deployment guide.",
+  "status": "completed",
+  "steps": [
+    "Update docker/Dockerfile.web with multi-stage build: deps stage (pnpm install --frozen-lockfile), builder stage (pnpm build for web), runner stage (node:22-alpine with standalone Next.js output)",
+    "Update docker/Dockerfile.api with multi-stage build: deps stage, builder stage (pnpm build for api), runner stage (node:22-alpine running compiled JS)",
+    "Update docker/docker-compose.yml with proper environment variable references, health checks, volume mounts for persistence, network configuration",
+    "Create docker/docker-compose.prod.yml with production overrides (no dev volumes, proper resource limits, restart policies)",
+    "Create docker/.env.example with all docker-specific environment variables",
+    "Create apps/web/.env.example and apps/api/.env.example with app-specific variables",
+    "Create scripts/setup.sh - interactive setup script that copies env files, installs deps, generates prisma client",
+    "Create scripts/deploy.sh - deployment helper script with checks for required env vars, build verification",
+    "Create vercel.json in apps/web/ for Vercel deployment config (build command, output directory, env vars)",
+    "Create railway.toml or render.yaml for backend deployment configuration",
+    "Update root README.md with comprehensive documentation: project overview, features list, tech stack, architecture diagram (ASCII), folder structure explanation, setup instructions (local dev, Docker, production), environment variables table, API documentation overview, deployment guides (Vercel, Railway, Docker), contributing guidelines",
+    "Create apps/web/next.config.ts output: 'standalone' for Docker deployment support",
+    "Ensure all TypeScript strict mode checks pass across the entire monorepo with pnpm build and pnpm type-check"
+  ],
+  "acceptance_criteria": [
+    "pnpm build succeeds for the entire monorepo",
+    "pnpm type-check passes without errors",
+    "docker/docker-compose.yml is valid YAML with all required services",
+    "README.md contains setup instructions, architecture overview, and deployment guides",
+    "All .env.example files document every required environment variable",
+    "Dockerfiles use multi-stage builds and produce minimal production images"
+  ],
+  "verification": [
+    "pnpm build",
+    "pnpm type-check"
+  ],
+  "blocked_reason": null,
+  "findings": "All Docker files, deployment scripts, env examples, and README created successfully. next.config.ts updated with output: standalone for Docker. pnpm build and pnpm type-check both pass cleanly."
+}

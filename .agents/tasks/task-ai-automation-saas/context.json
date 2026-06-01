@@ -1,0 +1,26 @@
+{
+  "project_type": "Full-stack SaaS monorepo with Next.js frontend and Express/TypeScript backend",
+  "language": "TypeScript",
+  "build_system": "pnpm workspaces with turbo for monorepo orchestration",
+  "test_framework": "Vitest for unit tests, Playwright for E2E (optional)",
+  "build_command": "pnpm build",
+  "test_command": "pnpm lint && pnpm type-check",
+  "verification_instructions": "1. Run pnpm install from root. 2. Run pnpm build to verify all packages compile. 3. Run pnpm lint to check for lint errors. 4. Run pnpm type-check for TypeScript validation.",
+  "snapshot_or_generated_files": "prisma/schema.prisma generates @prisma/client via prisma generate",
+  "setup_instructions": "1. pnpm install at root. 2. Copy .env.example files. 3. pnpm build to compile all packages.",
+  "environment_constraints": "OPEN_INTERNET - full access to npm registry, can install any packages. Node.js v22, pnpm 10, TypeScript 6.0.3 available.",
+  "contribution_requirements": "Strict TypeScript, modular architecture, clean code, proper naming conventions",
+  "key_patterns": "Monorepo with apps/web (Next.js App Router), apps/api (Express), packages/ui (shared components), packages/shared (utilities), packages/types (shared types). Prisma for DB schema at root prisma/ directory.",
+  "relevant_files": [
+    "package.json",
+    "pnpm-workspace.yaml",
+    "turbo.json",
+    "apps/web/package.json",
+    "apps/api/package.json",
+    "packages/ui/package.json",
+    "packages/shared/package.json",
+    "packages/types/package.json",
+    "prisma/schema.prisma"
+  ],
+  "directory_structure": "apps/web - Next.js frontend, apps/api - Express backend, packages/ui - shared UI components, packages/shared - shared utilities, packages/types - TypeScript types, prisma/ - database schema, docker/ - Docker configs, scripts/ - utility scripts"
+}
